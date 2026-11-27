@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Reviews</h2>
+
+<section class="form-section">
+    <h3>Submit a Review</h3>
+
+    <form method="POST">
+        <div class="form-grid">
+            <label>Paper
+                <select name="paper_id" required>
+                    {% for paper in papers %}
+                    <option value="{{ paper.paper_id }}">
+                        #{{ paper.paper_id }} — {{ paper.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Reviewer
+                <select name="reviewer_id" required>
+                    {% for reviewer in reviewers %}
+                    <option value="{{ reviewer.reviewer_id }}">
+                        #{{ reviewer.reviewer_id }} — {{ reviewer.given_name }} {{ reviewer.surname }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Overall Score
+                <select name="overall_score" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </label>
+
+            <label>Recommendation
+                <select name="recommendation" required>
+                    <option value="accept">Accept</option>
+                    <option value="reject">Reject</option>
+                </select>
+            </label>
+        </div>
+
+        <label>Comments for Authors
+            <textarea name="comments" rows="4" required></textarea>
+        </label>
+
+        <label>Confidential Comments
+            <textarea name="confidential_comments" rows="3"></textarea>
+        </label>
+
+        <button type="submit">Submit Review</button>
+    </form>
+</section>
+
+<h3>All Reviews</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Paper</th>
+            <th>Reviewer</th>
+            <th>Score</th>
+            <th>Recommendation</th>
+            <th>Submission Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for review in reviews %}
+        <tr>
+            <td>{{ review.review_id }}</td>
+            <td>{{ review.paper_title }}</td>
+            <td>{{ review.reviewer_name }}</td>
+            <td>{{ review.overall_score }}</td>
+            <td>{{ review.recommendation }}</td>
+            <td>{{ review.review_submission_date }}</td>
+            <td>
+                <a href="{{ url_for('edit_review', review_id=review.review_id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('delete_review', review_id=review.review_id) }}" style="display:inline;">
+                    <button type="submit" onclick="return confirm('Delete this review?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No reviews found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

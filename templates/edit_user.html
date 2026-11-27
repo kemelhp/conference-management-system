@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Edit User #{{ user.user_id }}</h2>
+
+<section class="form-section">
+    <form method="POST">
+        <div class="form-grid">
+            <label>First Name
+                <input type="text" name="given_name" value="{{ user.given_name }}" required>
+            </label>
+
+            <label>Last Name
+                <input type="text" name="surname" value="{{ user.surname }}" required>
+            </label>
+
+            <label>Email
+                <input type="email" name="email" value="{{ user.email }}" required>
+            </label>
+
+            <label>Affiliation
+                <input type="text" name="affiliation" value="{{ user.affiliation }}" required>
+            </label>
+
+            <label>Country
+                <input type="text" name="country" value="{{ user.country }}" required>
+            </label>
+
+            <label>Phone Number
+                <input type="text" name="phone_number" value="{{ user.phone_number or '' }}">
+            </label>
+        </div>
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('users') }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

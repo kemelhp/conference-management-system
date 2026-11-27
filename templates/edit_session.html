@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Session #{{ session.session_id }}</h2>
+
+<section class="form-section">
+    <form method="POST">
+        <label>Conference
+            <select name="conference_id" required>
+                {% for conference in conferences %}
+                <option value="{{ conference.conference_id }}" {% if conference.conference_id == session.conference_id %}selected{% endif %}>
+                    {{ conference.acronym }} - {{ conference.city }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Session Title
+            <input type="text" name="title" value="{{ session.title }}" required>
+        </label>
+
+        <label>Date
+            <input type="date" name="session_date" value="{{ session.session_date }}" required>
+        </label>
+
+        <label>Start Time
+            <input type="time" name="start_time" value="{{ session.start_time }}" required>
+        </label>
+
+        <label>End Time
+            <input type="time" name="end_time" value="{{ session.end_time }}" required>
+        </label>
+
+        <label>Room
+            <input type="text" name="room_label" value="{{ session.room_label }}" required>
+        </label>
+
+        <label>Session Chair
+            <select name="chair_id" required>
+                {% for chair in chairs %}
+                <option value="{{ chair.reviewer_id }}" {% if chair.reviewer_id == session.chair_id %}selected{% endif %}>
+                    {{ chair.reviewer_id }} - {{ chair.given_name }} {{ chair.surname }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('sessions') }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Users</h2>
+
+<section class="form-section">
+    <h3>Add New User</h3>
+
+    <form method="POST">
+        <div class="form-grid">
+            <label>First Name
+                <input type="text" name="given_name" required>
+            </label>
+
+            <label>Last Name
+                <input type="text" name="surname" required>
+            </label>
+
+            <label>Email
+                <input type="email" name="email" required>
+            </label>
+
+            <label>Affiliation
+                <input type="text" name="affiliation" required>
+            </label>
+
+            <label>Country
+                <input type="text" name="country" required>
+            </label>
+
+            <label>Phone Number
+                <input type="text" name="phone_number">
+            </label>
+
+            <label>Role
+                <select name="role" required>
+                    <option value="author">Author</option>
+                    <option value="reviewer">Reviewer</option>
+                    <option value="both">Author and Reviewer</option>
+                    <option value="user">Regular User</option>
+                </select>
+            </label>
+
+            <label>ORCID
+                <input type="text" name="orcid">
+            </label>
+
+            <label>Research Areas
+                <input type="text" name="research_areas" placeholder="AI, Databases">
+            </label>
+
+            <label>Years of Reviewer Experience
+                <input type="number" name="years_experience" min="0" value="0">
+            </label>
+
+            <label>Reviewer Expertise
+                <input type="text" name="expertise" placeholder="AI, Databases">
+            </label>
+        </div>
+
+        <button type="submit">Add User</button>
+    </form>
+</section>
+
+<h3>All Users</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Affiliation</th>
+            <th>Country</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.user_id }}</td>
+            <td>{{ user.given_name }} {{ user.surname }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.affiliation }}</td>
+            <td>{{ user.country }}</td>
+            <td>{{ user.phone_number or '-' }}</td>
+            <td>{{ user.role }}</td>
+            <td>
+                <a href="{{ url_for('edit_user', user_id=user.user_id) }}">Edit</a>
+
+                <form method="POST"
+                    action="{{ url_for('delete_user', user_id=user.user_id) }}"
+                    style="display:inline;"
+                    onsubmit="return confirm('Delete this user?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8">No users found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

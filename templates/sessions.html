@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Conference Sessions</h2>
+
+<section class="form-section">
+    <h3>Create a Session</h3>
+
+    <form method="POST">
+        <div class="form-grid">
+            <label>Conference
+                <select name="conference_id" required>
+                    {% for conference in conferences %}
+                    <option value="{{ conference.conference_id }}">
+                        {{ conference.acronym }} — {{ conference.city }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Session Title
+                <input type="text" name="title" required>
+            </label>
+
+            <label>Date
+                <input type="date" name="session_date" required>
+            </label>
+
+            <label>Start Time
+                <input type="time" name="start_time" required>
+            </label>
+
+            <label>End Time
+                <input type="time" name="end_time" required>
+            </label>
+
+            <label>Room
+                <input type="text" name="room_label" required>
+            </label>
+
+            <label>Session Chair
+                <select name="chair_id" required>
+                    {% for chair in chairs %}
+                    <option value="{{ chair.reviewer_id }}">
+                        #{{ chair.reviewer_id }} — {{ chair.given_name }} {{ chair.surname }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <button type="submit">Create Session</button>
+    </form>
+</section>
+
+<section class="form-section">
+    <h3>Assign an Accepted Paper to a Session</h3>
+
+    <form method="POST" action="{{ url_for('assign_paper') }}">
+        <div class="form-grid">
+            <label>Paper
+                <select name="paper_id" required>
+                    {% for paper in accepted_papers %}
+                    <option value="{{ paper.paper_id }}">
+                        #{{ paper.paper_id }} — {{ paper.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Session
+                <select name="session_id" required>
+                    {% for session in sessions %}
+                    <option value="{{ session.session_id }}">
+                        #{{ session.session_id }} — {{ session.title }} ({{ session.acronym }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <button type="submit">Assign Paper</button>
+    </form>
+</section>
+
+<h3>All Sessions</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Conference</th>
+            <th>City</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Room</th>
+            <th>Chair</th>
+            <th>Papers</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for session in sessions %}
+        <tr>
+            <td>{{ session.session_id }}</td>
+            <td>{{ session.title }}</td>
+            <td>{{ session.acronym }}</td>
+            <td>{{ session.city }}</td>
+            <td>{{ session.session_date }}</td>
+            <td>{{ session.start_time }}–{{ session.end_time }}</td>
+            <td>{{ session.room_label }}</td>
+            <td>{{ session.chair_name }}</td>
+            <td>{{ session.paper_count }}</td>
+            <td>
+                <a href="{{ url_for('edit_session', session_id=session.session_id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('delete_session', session_id=session.session_id) }}" style="display:inline;">
+                    <button type="submit" onclick="return confirm('Delete this session? Assigned papers will become unscheduled.')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="10">No sessions found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

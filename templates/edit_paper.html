@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Paper #{{ paper.paper_id }}</h2>
+
+<section class="form-section">
+    <form method="POST">
+        <div class="form-grid">
+            <label>Title
+                <input type="text" name="title" value="{{ paper.title }}" required>
+            </label>
+
+            <label>Track
+                <select name="track_id" required>
+                    {% for track in tracks %}
+                    <option value="{{ track.track_id }}" {% if track.track_id == paper.track_id %}selected{% endif %}>
+                        {{ track.name }} (Conference {{ track.conference_id }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Submission Date
+                <input type="date" name="submission_date" value="{{ paper.submission_date }}" required>
+            </label>
+
+            <label>Status
+                <select name="status" required>
+                    {% for status in ["submitted", "under review", "accepted", "rejected", "withdrawn"] %}
+                    <option value="{{ status }}" {% if status == paper.status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <label>Abstract
+            <textarea name="abstract" rows="5" required>{{ paper.abstract }}</textarea>
+        </label>
+
+        <label>Author IDs (comma-separated)
+            <input type="text" name="author_ids" value="{{ selected_authors | map(attribute='author_id') | join(', ') }}" required>
+        </label>
+
+        <label>Corresponding Author
+            <select name="corresponding_author_id" required>
+                {% for author in authors %}
+                <option value="{{ author.author_id }}" {% for selected in selected_authors %}{% if selected.author_id == author.author_id and selected.is_corresponding %}selected{% endif %}{% endfor %}>
+                    {{ author.author_id }} - {{ author.given_name }} {{ author.surname }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Keywords (comma-separated)
+            <input type="text" name="keywords" value="{{ keywords | map(attribute='keyword') | join(', ') }}">
+        </label>
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('papers') }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

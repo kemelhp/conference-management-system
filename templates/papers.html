@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Papers</h2>
+
+<section class="form-section">
+    <h3>Submit a New Paper</h3>
+
+    <form method="POST">
+        <div class="form-grid">
+            <label>Title
+                <input type="text" name="title" required>
+            </label>
+
+            <label>Track
+                <select name="track_id" required>
+                    {% for track in tracks %}
+                    <option value="{{ track.track_id }}">
+                        {{ track.name }} (Conference {{ track.conference_id }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>Submission Date
+                <input type="date" name="submission_date" required>
+            </label>
+
+            <label>Status
+                <select name="status" required>
+                    <option value="submitted">Submitted</option>
+                    <option value="under review">Under Review</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="withdrawn">Withdrawn</option>
+                </select>
+            </label>
+
+            <label>Author IDs
+                <input type="text" name="author_ids" placeholder="1, 2" required>
+            </label>
+
+            <label>Corresponding Author ID
+                <input type="number" name="corresponding_author_id" min="1" required>
+            </label>
+
+            <label>Keywords
+                <input type="text" name="keywords" placeholder="AI, Machine Learning">
+            </label>
+
+            <label>Initial File Location
+                <input type="text" name="file_location" placeholder="papers/example.pdf">
+            </label>
+        </div>
+
+        <label>Abstract
+            <textarea name="abstract" rows="5" required></textarea>
+        </label>
+
+        <button type="submit">Submit Paper</button>
+    </form>
+</section>
+
+<h3>All Papers</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Track</th>
+            <th>Conference</th>
+            <th>Corresponding Author</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for paper in papers %}
+        <tr>
+            <td>{{ paper.paper_id }}</td>
+            <td>{{ paper.title }}</td>
+            <td>{{ paper.status }}</td>
+            <td>{{ paper.track_name }}</td>
+            <td>{{ paper.acronym }}</td>
+            <td>{{ paper.corresponding_author or '-' }}</td>
+            <td>
+                <a href="{{ url_for('edit_paper', paper_id=paper.paper_id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('delete_paper', paper_id=paper.paper_id) }}" style="display:inline;">
+                    <button type="submit" onclick="return confirm('Delete this paper and its related records?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No papers found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
